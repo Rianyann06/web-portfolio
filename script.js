@@ -230,13 +230,13 @@ function initSundaneseCanvas() {
 const caImage = new Image();
 caImage.src = 'aksara_ca.png';
 caImage.onload = () => {
-    if (currentSampleKey === 'ca') drawSundaneseSample('ca');
+  if (currentSampleKey === 'ca') drawSundaneseSample('ca');
 }
 
 const raImage = new Image();
 raImage.src = 'aksara_ra.png';
 raImage.onload = () => {
-    if (currentSampleKey === 'ra') drawSundaneseSample('ra');
+  if (currentSampleKey === 'ra') drawSundaneseSample('ra');
 }
 
 function loadSundaneseSample(key) {
@@ -522,16 +522,16 @@ const projectsData = {
     `
   },
   abalone: {
-    title: "Age Prediction of Abalone Using Linear Regression",
+    title: "FoodGo E-Commerce",
     date: "Juni 2024",
-    subtitle: "Analisis Regresi & Pemodelan Data Fisik Organisme Laut",
-    tech: ["Python", "Pandas", "Scikit-Learn", "Matplotlib", "Seaborn"],
+    subtitle: "Full Stack Food Delivery Web App",
+    tech: ["React.js", "TypeScript", "Vite", "Tailwind CSS", "Node.js", "Express.js", "SQLite", "REST API", "JWT", "Axios"],
     body: `
-      <p>Eksplorasi data dan pemodelan prediktif untuk menentukan umur abalone dari fitur fisik tanpa merusak cangkang secara klinis.</p>
+      <p>Pengembangan aplikasi web e-commerce untuk pemesanan makanan secara online dengan antarmuka yang responsif, sistem autentikasi pengguna, dan pengelolaan transaksi menggunakan React, TypeScript, dan Node.js.</p>
       <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--text-muted);">
-        <li>Melakukan preprocessing data, encoding fitur kategorikal, dan penanganan outlier pada Dataset Abalone UCI.</li>
-        <li>Mengembangkan model Linear Regression untuk memprediksi umur abalone berdasarkan karakteristik fisiknya.</li>
-        <li>Mengevaluasi model menggunakan metrik MSE, MAE, RMSE, dan R² serta melakukan visualisasi hasil prediksi.</li>
+        <li>Mengembangkan fitur autentikasi pengguna (registrasi, login, dan JWT Authentication) serta pengelolaan profil pengguna.</li>
+        <li>Membangun fitur katalog produk, pencarian, keranjang belanja, checkout, riwayat pesanan, dan dashboard admin menggunakan React, TypeScript, dan REST API.</li>
+        <li>Mengintegrasikan frontend dengan backend Express.js dan database SQLite menggunakan Axios untuk pengelolaan data, autentikasi, dan transaksi secara real-time.</li>
       </ul>
     `
   },
