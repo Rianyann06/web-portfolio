@@ -3,6 +3,7 @@
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initThemeToggle();
   initTypingEffect();
   initBackgroundCanvas();
   initTiltCard();
@@ -12,13 +13,52 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* --------------------------------------------------------------------------
+   0. iOS APPEARANCE TOGGLE (LIGHT / DARK)
+   -------------------------------------------------------------------------- */
+function initThemeToggle() {
+  const toggleBtn = document.getElementById('theme-toggle');
+  const iconEl = document.getElementById('theme-icon');
+  const savedTheme = localStorage.getItem('ios-theme');
+
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    if (iconEl) {
+      iconEl.classList.remove('fa-moon');
+      iconEl.classList.add('fa-sun');
+    }
+  }
+
+  if (!toggleBtn) return;
+
+  toggleBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('ios-theme', 'light');
+      if (iconEl) {
+        iconEl.classList.remove('fa-sun');
+        iconEl.classList.add('fa-moon');
+      }
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('ios-theme', 'dark');
+      if (iconEl) {
+        iconEl.classList.remove('fa-moon');
+        iconEl.classList.add('fa-sun');
+      }
+    }
+    updateMLModel();
+  });
+}
+
+/* --------------------------------------------------------------------------
    1. TYPING EFFECT
    -------------------------------------------------------------------------- */
 function initTypingEffect() {
   const roles = [
-    "Backend Developer",
-    "Machine Learning Specialist",
-    "Computer Vision Researcher",
+    "Data Analyst Intern @ BSI",
+    "Backend & Web Developer",
+    "Machine Learning & CV Engineer",
     "Telkom University Graduate (3.64 GPA)"
   ];
 
@@ -58,7 +98,7 @@ function initTypingEffect() {
 }
 
 /* --------------------------------------------------------------------------
-   2. PARTICLES BACKGROUND CANVAS
+   2. iOS SOFT FLOATING BOKEH BACKGROUND CANVAS
    -------------------------------------------------------------------------- */
 function initBackgroundCanvas() {
   const canvas = document.getElementById('canvas-bg');
@@ -73,53 +113,52 @@ function initBackgroundCanvas() {
     height = canvas.height = window.innerHeight;
   });
 
-  const particles = [];
-  const particleCount = Math.min(Math.floor(width / 25), 60);
+  const palette = [
+    [0, 122, 255],   // iOS Blue
+    [88, 86, 214],   // iOS Indigo
+    [90, 200, 250],  // iOS Sky
+    [52, 199, 89]    // iOS Green
+  ];
 
-  for (let i = 0; i < particleCount; i++) {
-    particles.push({
+  const orbs = [];
+  const orbCount = Math.min(Math.floor(width / 110), 14);
+
+  for (let i = 0; i < orbCount; i++) {
+    const rgb = palette[i % palette.length];
+    orbs.push({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      radius: Math.random() * 2 + 1,
-      color: Math.random() > 0.5 ? 'rgba(99, 102, 241, ' : 'rgba(6, 182, 212, ',
-      alpha: Math.random() * 0.4 + 0.1
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      radius: Math.random() * 55 + 35,
+      rgb,
+      alpha: Math.random() * 0.055 + 0.025
     });
   }
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
+      o.x += o.vx;
+      o.y += o.vy;
 
-      if (p.x < 0 || p.x > width) p.vx *= -1;
-      if (p.y < 0 || p.y > height) p.vy *= -1;
+      if (o.x < -o.radius) o.x = width + o.radius;
+      if (o.x > width + o.radius) o.x = -o.radius;
+      if (o.y < -o.radius) o.y = height + o.radius;
+      if (o.y > height + o.radius) o.y = -o.radius;
+
+      const opacity = isDark ? o.alpha * 1.45 : o.alpha;
+      const grad = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.radius);
+      grad.addColorStop(0, `rgba(${o.rgb[0]}, ${o.rgb[1]}, ${o.rgb[2]}, ${opacity})`);
+      grad.addColorStop(1, `rgba(${o.rgb[0]}, ${o.rgb[1]}, ${o.rgb[2]}, 0)`);
 
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = p.color + p.alpha + ')';
+      ctx.arc(o.x, o.y, o.radius, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
       ctx.fill();
-
-      // Connect particles
-      for (let j = i + 1; j < particles.length; j++) {
-        const p2 = particles[j];
-        const dx = p.x - p2.x;
-        const dy = p.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < 130) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(99, 102, 241, ${0.15 * (1 - dist / 130)})`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-        }
-      }
     }
 
     requestAnimationFrame(draw);
@@ -314,13 +353,13 @@ function drawSundaneseSample(key) {
     const bh = drawHeight - 30;
 
     ctx.save();
-    ctx.strokeStyle = '#06b6d4';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#007aff';
+    ctx.lineWidth = 2.5;
     ctx.strokeRect(bx, by, bw, bh);
 
     // Corner accents
-    ctx.strokeStyle = '#6366f1';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#5856d6';
+    ctx.lineWidth = 3.5;
     const corner = 12;
     ctx.beginPath(); ctx.moveTo(bx, by + corner); ctx.lineTo(bx, by); ctx.lineTo(bx + corner, by); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(bx + bw - corner, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + corner); ctx.stroke();
@@ -329,13 +368,13 @@ function drawSundaneseSample(key) {
 
     // YOLO Label Tag Overlay
     const labelText = `YOLOv11: ${labelStr} (${confStr})`;
-    ctx.font = 'bold 12px "Fira Code", monospace';
+    ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "SF Mono", monospace';
     const textWidth = ctx.measureText(labelText).width;
 
-    ctx.fillStyle = '#06b6d4';
+    ctx.fillStyle = '#007aff';
     ctx.fillRect(bx, by - 26, textWidth + 16, 26);
 
-    ctx.fillStyle = '#07090e';
+    ctx.fillStyle = '#ffffff';
     ctx.fillText(labelText, bx + 8, by - 9);
     ctx.restore();
   } else {
@@ -428,18 +467,20 @@ function updateMLModel() {
   const gauge = document.getElementById('risk-gauge');
   const verdict = document.getElementById('risk-verdict');
 
-  let color = '#34d399'; // Emerald low
+  let color = '#34c759'; // iOS Green low
   let text = 'Risiko Rendah';
 
   if (riskPercent >= 60) {
-    color = '#ef4444'; // Red high
+    color = '#ff3b30'; // iOS Red high
     text = 'Risiko Tinggi (Perlu Evaluasi Medis)';
   } else if (riskPercent >= 35) {
-    color = '#f59e0b'; // Amber moderate
+    color = '#ff9500'; // iOS Orange moderate
     text = 'Risiko Sedang';
   }
 
-  gauge.style.background = `conic-gradient(${color} ${riskPercent * 3.6}deg, rgba(255,255,255,0.06) 0deg)`;
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const trackColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(118,118,128,0.15)';
+  gauge.style.background = `conic-gradient(${color} ${riskPercent * 3.6}deg, ${trackColor} 0deg)`;
   verdict.textContent = text;
   verdict.style.color = color;
 }
@@ -453,8 +494,8 @@ function filterProjects(category, btnEl) {
 
   const cards = document.querySelectorAll('.project-card');
   cards.forEach(card => {
-    const cardCat = card.getAttribute('data-category');
-    if (category === 'all' || cardCat === category) {
+    const cardCats = (card.getAttribute('data-category') || '').split(' ');
+    if (category === 'all' || cardCats.includes(category)) {
       card.style.display = 'flex';
       card.style.animation = 'fadeIn 0.4s ease';
     } else {
@@ -476,7 +517,7 @@ const projectsData = {
       <div style="margin-bottom: 1.5rem; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);">
         <img src="env_project.png" alt="Environmental Awareness Team Screenshot" style="width: 100%; display: block; border-radius: var(--radius-md);">
       </div>
-      <p style="font-size: 1.1rem; color: #34d399; font-weight: 700; margin-bottom: 0.8rem;">
+      <p style="font-size: 1.05rem; color: var(--ios-green); font-weight: 700; margin-bottom: 0.8rem;">
         "Act Today - Save Our World Tomorrow (Small steps now, big impact forever.)"
       </p>
       <p>Proyek web interaktif ini menyajikan analisis komprehensif mengenai aksi iklim berbasis data historis 26 tahun dari UK Co-Benefits Atlas secara visual dan mudah dipahami.</p>
@@ -488,45 +529,63 @@ const projectsData = {
     `
   },
   sundanese: {
-    title: "Personal Sundanese Script Object Detection Website",
+    title: "Sundanese Script Detection and Recognition using YOLOv11",
     date: "September 2025",
-    subtitle: "Judul Skripsi S1 Informatika Telkom University",
-    tech: ["YOLOv11", "Python", "PyTorch", "OpenCV", "Flask / Web App"],
+    subtitle: "Skripsi S1 Informatika Telkom University",
+    tech: ["YOLOv11", "Python", "PyTorch", "OpenCV", "Web App"],
     body: `
       <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem; justify-content: center; background: white; padding: 1rem; border-radius: var(--radius-md);">
         <img src="aksara_ka.png" alt="Aksara Ka" style="max-height: 180px;">
         <img src="aksara_na.png" alt="Aksara Na" style="max-height: 180px;">
       </div>
-      <p>Skripsi S1 Informatika Telkom University dengan pembimbing akademis yang berfokus pada preservasi budaya lokal Sunda menggunakan Computer Vision mutakhir.</p>
+      <p>Skripsi S1 Informatika Telkom University berjudul <strong>"Implementation of YOLO for Sundanese Script Recognition and Detection"</strong> yang berfokus pada preservasi aksara Sunda menggunakan Computer Vision mutakhir.</p>
       <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--text-muted);">
-        <li>Menerapkan model YOLOv11 untuk mendeteksi dan mengklasifikasikan aksara Sunda pada citra tulisan tangan.</li>
-        <li>Membangun aplikasi web untuk menampilkan hasil deteksi aksara Sunda secara visual dengan bounding box interaktif.</li>
-        <li>Mengevaluasi kinerja model menggunakan metrik <strong>Precision, Recall, F1-Score, dan mAP</strong> (Mean Average Precision).</li>
-        <li>Mampu mendeteksi berbagai variasi aksara Sunda dengan akurasi dan kecepatan inferensi yang optimal.</li>
+        <li>Menerapkan model YOLOv11 untuk mendeteksi, melokalisasi (bounding box), dan mengenali karakter aksara Sunda tulisan tangan.</li>
+        <li>Mengklasifikasikan karakter individual serta mengonversi urutan karakter aksara Sunda menjadi teks Latin secara otomatis.</li>
+        <li>Membangun aplikasi web interaktif untuk memvisualisasikan hasil deteksi dan menampilkan aksara Sunda yang dikenali.</li>
+        <li>Mengevaluasi kinerja model menggunakan metrik <strong>Precision, Recall, F1-Score, dan mAP</strong> (mean Average Precision).</li>
       </ul>
     `
   },
   celeb: {
-    title: "Multi-Class Celebrity Face Recognition Using Deep Learning",
+    title: "Multi-Class Celebrity Face Recognition Using Deep Learning Models",
     date: "Mei 2025",
     subtitle: "Benchmark & Fine-Tuning Arsitektur CNN, VGG16, InceptionV3, dan MobileNetV2",
-    tech: ["Python", "TensorFlow", "Keras", "OpenCV", "CNN", "Transfer Learning"],
+    tech: ["Python", "TensorFlow", "Keras", "VGG16", "InceptionV3", "MobileNetV2", "Transfer Learning"],
     body: `
-      <p>Pengembangan dan komparasi arsitektur deep learning untuk pengenalan wajah selebriti multi-kelas.</p>
+      <p>Pengembangan dan komparasi arsitektur deep learning untuk sistem klasifikasi wajah selebriti multi-kelas.</p>
       <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--text-muted);">
-        <li>Mengembangkan sistem klasifikasi wajah selebriti multi-kelas menggunakan CNN, VGG16, InceptionV3, dan MobileNetV2.</li>
-        <li>Melakukan preprocessing citra, augmentasi data, transfer learning, dan fine-tuning model.</li>
-        <li>Mengevaluasi dan membandingkan performa model menggunakan Accuracy, Classification Report, dan Confusion Matrix.</li>
-        <li>Menggunakan Python, TensorFlow, dan Keras untuk pelatihan model komputasi tinggi.</li>
+        <li>Mengembangkan sistem klasifikasi wajah selebriti multi-kelas dengan mengimplementasikan dan membandingkan arsitektur CNN: VGG16, InceptionV3, dan MobileNetV2.</li>
+        <li>Melakukan preprocessing citra dan augmentasi data untuk meningkatkan kualitas data, diikuti transfer learning dan fine-tuning model.</li>
+        <li>Mengevaluasi dan membandingkan efektivitas klasifikasi menggunakan Accuracy, Classification Reports, dan Confusion Matrices.</li>
+        <li>Menggunakan Python, TensorFlow, dan Keras untuk membangun, melatih, dan mengevaluasi model deep learning.</li>
       </ul>
     `
   },
   abalone: {
+    title: "Age Prediction of Abalone Using Linear Regression on the Abalone Dataset",
+    date: "Juni 2024",
+    subtitle: "Analisis Data & Pemodelan Regresi Linier pada Dataset Abalone",
+    tech: ["Python", "Pandas", "Scikit-learn", "Matplotlib", "Seaborn"],
+    body: `
+      <p>Analisis eksploratif dan pemodelan prediktif menggunakan Linear Regression untuk memprediksi umur abalone berdasarkan karakteristik fisiknya.</p>
+      <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--text-muted);">
+        <li>Melakukan data preprocessing, categorical feature encoding, dan penanganan outlier pada Abalone dataset untuk menyiapkan data analisis dan pemodelan.</li>
+        <li>Mengembangkan model Linear Regression untuk memprediksi umur abalone berdasarkan fitur fisiknya.</li>
+        <li>Mengevaluasi performa model menggunakan metrik <strong>MSE, MAE, RMSE, dan R-squared (R²)</strong> yang didukung visualisasi hasil prediksi.</li>
+        <li>Menggunakan Python, Pandas, Scikit-learn, Matplotlib, dan Seaborn untuk analisis data, pengembangan model, dan visualisasi.</li>
+      </ul>
+    `
+  },
+  foodgo: {
     title: "FoodGo E-Commerce",
     date: "Juni 2024",
     subtitle: "Full Stack Food Delivery Web App",
     tech: ["React.js", "TypeScript", "Vite", "Tailwind CSS", "Node.js", "Express.js", "SQLite", "REST API", "JWT", "Axios"],
     body: `
+      <div style="margin-bottom: 1.5rem; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);">
+        <img src="food_go.png" alt="FoodGo E-Commerce Preview" style="width: 100%; display: block; border-radius: var(--radius-md);">
+      </div>
       <p>Pengembangan aplikasi web e-commerce untuk pemesanan makanan secara online dengan antarmuka yang responsif, sistem autentikasi pengguna, dan pengelolaan transaksi menggunakan React, TypeScript, dan Node.js.</p>
       <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--text-muted);">
         <li>Mengembangkan fitur autentikasi pengguna (registrasi, login, dan JWT Authentication) serta pengelolaan profil pengguna.</li>
@@ -536,43 +595,42 @@ const projectsData = {
     `
   },
   heart: {
-    title: "Heart Disease Prediction App (CardioAI)",
+    title: "Heart Disease Prediction Using Logistic Regression (CardioAI)",
     date: "Juni 2026",
-    subtitle: "CardioAI - AI-Powered Heart Disease Prediction (84.24% Accuracy)",
-    tech: ["Python", "Flask", "Scikit-Learn", "Tailwind CSS", "Bootstrap Icons", "Chart.js"],
+    subtitle: "CardioAI - UCI Heart Disease Dataset (84.24% Accuracy)",
+    tech: ["Python", "Pandas", "NumPy", "Scikit-learn", "Flask", "HTML", "Tailwind CSS", "Bootstrap Icons", "Chart.js"],
     body: `
       <div style="margin-bottom: 1.5rem; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);">
         <img src="heart_project.png" alt="CardioAI Screenshot Preview" style="width: 100%; display: block; border-radius: var(--radius-md);">
       </div>
-      <p style="font-size: 1.1rem; color: #818cf8; font-weight: 700; margin-bottom: 0.8rem;">
+      <p style="font-size: 1.05rem; color: var(--ios-indigo); font-weight: 700; margin-bottom: 0.8rem;">
         "Predict Heart Disease With Machine Learning - CardioAI"
       </p>
-      <p>CardioAI adalah platform skrining kesehatan berbasis AI cerdas yang memprediksi kemungkinan penyakit jantung menggunakan model <strong>Logistic Regression</strong> yang dilatih pada <strong>UCI Heart Disease Dataset (920 Records)</strong> dengan akurasi <strong>84.24%</strong>.</p>
+      <p>Aplikasi web interaktif berbasis Flask untuk memprediksi risiko penyakit jantung secara real-time berdasarkan data klinis pasien menggunakan model <strong>Logistic Regression</strong> pada <strong>UCI Heart Disease Dataset</strong> dengan akurasi <strong>84.24%</strong>.</p>
       <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--text-muted);">
-        <li>Melakukan preprocessing data lengkap (handling missing values, fitur seleksi, data scaling/transformation).</li>
-        <li>Mengembangkan model Logistic Regression dengan akurasi tinggi 84.24%, Precision, Recall, F1-Score, & Confusion Matrix.</li>
-        <li>Membangun aplikasi web Flask interaktif dengan UI modern Tailwind CSS, Bootstrap Icons, dan visualisasi Chart.js real-time.</li>
+        <li>Melakukan preprocessing data mencakup penanganan missing value, feature selection, dan transformasi data.</li>
+        <li>Mengembangkan model Logistic Regression dan mengevaluasinya dengan Accuracy (84.24%), Precision, Recall, F1-Score, dan Confusion Matrix.</li>
+        <li>Membangun aplikasi web Flask yang responsif menggunakan HTML, Tailwind CSS, Bootstrap Icons, dan Chart.js untuk prediksi risiko secara real-time.</li>
       </ul>
     `
   },
   churn: {
     title: "Customer Churn Prediction & Analytics Platform",
     date: "Juli 2026",
-    subtitle: "Customer Churn AI Analytics Dashboard (FastAPI & React)",
-    tech: ["FastAPI", "React", "TypeScript", "Tailwind CSS", "SQLite", "SQLModel", "Scikit-Learn"],
+    subtitle: "End-to-End Customer Churn ML & Analytics Dashboard (FastAPI & React)",
+    tech: ["Python", "Scikit-learn", "Pandas", "FastAPI", "React", "TypeScript", "Tailwind CSS", "SQLite", "SQLModel", "Git", "Axios"],
     body: `
       <div style="margin-bottom: 1.5rem; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);">
         <img src="churn_project.png" alt="Customer Churn Dashboard Preview" style="width: 100%; display: block; border-radius: var(--radius-md);">
       </div>
-      <p style="font-size: 1.1rem; color: #60a5fa; font-weight: 700; margin-bottom: 0.8rem;">
+      <p style="font-size: 1.05rem; color: var(--ios-blue); font-weight: 700; margin-bottom: 0.8rem;">
         "Customer Churn Analytics Dashboard - Real-time Business Insights & AI Prediction"
       </p>
-      <p>Platform analitik bisnis modern untuk memprediksi retensi dan churn pelanggan secara proaktif dengan antarmuka dashboard interaktif, analitik real-time, dan laporan PDF.</p>
+      <p>Aplikasi machine learning end-to-end untuk memprediksi customer churn dan mengidentifikasi potensi atrisi pelanggan, dilengkapi dashboard analitik interaktif.</p>
       <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--text-muted);">
-        <li>Melakukan preprocessing data pelanggan serta membangun model Logistic Regression untuk memprediksi customer churn.</li>
-        <li>Mengembangkan REST API performa tinggi menggunakan FastAPI dan membangun dashboard interaktif menggunakan React + TypeScript.</li>
-        <li>Fitur Utama: Analytics Real-time, Prediksi Churn berbasis AI, Eksport Laporan PDF, dan Pengelolaan Pelanggan.</li>
-        <li>Mengimplementasikan penyimpanan data terstruktur menggunakan SQLite dan SQLModel ORM.</li>
+        <li>Melakukan preprocessing data pelanggan serta mengembangkan model Logistic Regression untuk memprediksi customer churn dan potensi atrisi pelanggan.</li>
+        <li>Mengembangkan RESTful API menggunakan FastAPI dan membangun dashboard interaktif dengan React &amp; TypeScript untuk memvisualisasikan hasil prediksi dan insight analitik bisnis.</li>
+        <li>Mengimplementasikan penyimpanan dan manajemen data menggunakan SQLite dan SQLModel untuk persistensi data yang efisien.</li>
       </ul>
     `
   }
@@ -636,7 +694,7 @@ function showToast(msg) {
   const container = document.getElementById('toast-container');
   const toast = document.createElement('div');
   toast.className = 'toast';
-  toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--cyan);"></i> <span>${msg}</span>`;
+  toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--ios-green-bright);"></i> <span>${msg}</span>`;
 
   container.appendChild(toast);
 
